@@ -1,0 +1,35 @@
+
+
+# Open a terminal and check if your camera is detected:
+ls /dev/video*
+
+# Install Camera ROS Packages
+sudo apt-get install ros-noetic-usb-cam
+
+# Launch Camera Node
+
+# for default device
+roslaunch usb_cam usb_cam-test.launch
+or
+# for a specific device
+roslaunch usb_cam usb_cam.launch video_device:=/dev/video2 
+
+
+# View Camera Images
+rosrun image_view image_view image:=/usb_cam/image_raw
+
+
+# I created a new launch file in the home dir and copied it to a ROS share package
+sudo cp ~/usb_cam.launch /opt/ros/noetic/share/usb_cam/launch
+sudo cp ~/two_usb_cams.launch /opt/ros/noetic/share/usb_cam/launch
+
+
+# Running two cameras simultaneously
+roslaunch usb_cam two_usb_cams.launch video_device1:=/dev/video2 video_device2:=/dev/video4
+
+
+# Install cv bridge for capturing images with opencv
+sudo apt-get install ros-noetic-cv-bridge
+
+
+

@@ -1,0 +1,25 @@
+# ROS build folders
+build/
+devel/
+install/
+log/
+
+# Catkin generated
+*.pyc
+__pycache__/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Bag files
+*.bag
+
+# System
+.DS_Store
+Thumbs.db
+
+# Large data
+datasets/
+data/

@@ -1,0 +1,46 @@
+<?xml version="1.0" ?>
+<sdf version="1.5">
+  <model name="calibration_board">
+    <link name="link">
+      <inertial>
+        <pose>0 0 0.95 0 0 0</pose>
+        <mass>0.5</mass>
+        <inertia>
+          <ixx>0.006671</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.01042</iyy>
+          <iyz>0</iyz>
+          <izz>0.017083</izz>
+        </inertia>
+      </inertial>
+
+      <collision name="bottom">
+        
+        <geometry>
+          <box>
+            <size>0.5 0.4 0.01</size>
+          </box>
+        </geometry>
+      </collision>
+
+      <collision name="person">
+        
+        <geometry>
+          <mesh>
+            <uri>model://calibration_board/meshes/chessboard.dae</uri>
+          </mesh>
+        </geometry>
+      </collision>
+
+      <visual name="visual">
+        <pose>0.2 0 0.85 0 0 1.572</pose>
+        <geometry>
+          <mesh>
+            <uri>model://calibration_board/meshes/chessboard.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

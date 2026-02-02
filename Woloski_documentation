@@ -1,0 +1,271 @@
+#######################################
+#       Installing Packages
+#######################################
+
+setup workspace
+cd workspace
+$ git clone https://github.com/UniversalRobots/Universal_Robots_Client_Library.git src/Universal_Robots_Client_Library
+$ git clone https://github.com/UniversalRobots/Universal_Robots_ROS_Driver.git src/Universal_Robots_ROS_Driver 
+git clone -b noetic-devel https://github.com/ros-industrial/universal_robot.git src/universal_robot
+$ sudo apt update -qq
+$ rosdep update
+$ rosdep install --from-paths src --ignore-src -y
+
+cd ~/ur10e_ws2
+catkin build
+
+#######################################
+#       Connect Robot to Laptop       #
+#######################################
+
+# Start the UR10e Robot with Pendant
+# Physically Connect UR10e to PC with an ethernet cable
+
+
+ifconfig
+
+sudo ifconfig enp2s0 192.168.1.10 netmask 255.255.255.0 up #check 'enp2s0' if not same then look for the one with (Ethernet)
+
+set up robot ip:  On the teach pendant; Top right menu > Settings > System > Network > put same ip as pc but change digit after last dot
+
+# To confirm connectivity, ping the robot sytem e.g.
+ping 192.168.1.2
+
+s
+
+########################################
+#        UR Robot Calibration          #
+########################################
+
+roscore
+
+
+# Calibrate the robot and place file into the ur_calibration package located in the
+# Universal_Robots_ROS_Driver folder
+ 
+roslaunch ur_calibration calibration_correction.launch robot_ip:=192.168.1.2 target_filename:="${HOME}/ur10e_ws2/src/Universal_Robots_ROS_Driver/ur_calibration/ur10e_calibration.yaml"
+
+
+roslaunch ur_calibration calibration_correction.launch robot_ip:=192.168.1.2 target_filename:="${HOME}/new_ws/src/Universal_Robots_ROS_Driver/ur_calibration/ur10e_calibration.yaml"
+#### Do this when first setting up the package. Skip otherwise.####
+
+# Edit the launch file at Your_workspace/src/Universal_Robots_ROS_Driver/ur_robot_driver/launch/ur10e_bringup.launch
+
+Edit arg tag: 
+<arg name="kinematics_config" default="$(find ur_description)/config/ur10e/default_kinematics.yaml" doc="Kinematics config file used for calibration correction. This will be used to verify the robot's calibration is matching the robot_description."/>
+
+to 
+
+<arg name="kinematics_config" default="$(find ur_calibration)/ur10e_calibration.yaml" doc="Kinematics config file used for calibration correction. This will be used to verify the robot's calibration is matching the robot_description."/>
+
+
+##############################################################
+#    We will control the robot externally with a ROS node    #
+##############################################################
+
+# In a new terminal, bring up the robot ready for external control:
+roslaunch ur_robot_driver ur10e_bringup.launch robot_ip:=192.168.1.2
+
+
+# On the teach pendant, go to main menu > program > URCaps > External Control
+# You will see the Host IP and Custom port
+
+You have successfully added External control to the robot program
+
+Press play! 
+(click the prompt 'Play from beginning, Robot Program')
+
+
+
+# In a new terminal
+# Launch the moveit package to begin robot control:
+roslaunch ur10e_moveit_config move_group.launch
+
+# In a new terminal
+# Start the cameras
+roslaunch usb_cam two_usb_cams.launch video_device1:=/dev/video2 video_device2:=/dev/video4
+
+# Run a ROS node to execute a script
+rosrun ur10e_moveit_config node_set_predefined_pose.py
+or
+rosrun ur10e_moveit_config path_planning_node_hemisphere.py
+
+
+
+
+
+
+
+sudo apt install ros-noetic-rqt-joint-trajectory-controller
+
+rosrun rqt_joint_trajectory_controller rqt_joint_trajectory_controller
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+DETAILED RUN:
+1.Prepare the ROS PC
+Connect Ethernet cable from robot to ROS machine
+
+1.1 - Extract calibration information
+
+Each UR robot is calibrated inside the factory giving exact forward and inverse kinematics. To also make use of this in ROS, you first have to extract the calibration information from the robot.
+
+
+$ roslaunch ur_calibration calibration_correction.launch \
+  robot_ip:=<robot_ip> target_filename:="${HOME}/my_robot_calibration.yaml"
+
+For the parameter robot_ip insert the IP address on which the ROS pc can reach the robot. As target_filename provide an absolute path where the result will be saved to.
+
+
+Quick start
+
+Once the driver is built and the externalcontrol URCap is installed on the robot, you are good to go ahead starting the driver. (Note: We do recommend, though, to extract your robot's calibration first.)
+
+To actually start the robot driver use one of the existing launch files
+
+$ roslaunch ur_robot_driver <robot_type>_bringup.launch robot_ip:=192.168.56.101
+
+where <robot_type> is one of ur3, ur5, ur10, ur3e, ur5e, ur10e, ur16e, ur20. Note that in this example we load the calibration parameters for the robot "ur10_example".
+
+If you calibrated your robot before, pass that calibration to the launch file:
+
+$ roslaunch ur_robot_driver <robot_type>_bringup.launch robot_ip:=192.168.56.101 \
+  kinematics_config:=$(rospack find ur_calibration)/etc/ur10_example_calibration.yaml
+
+If the parameters in that file don't match the ones reported from the robot, the driver will output an error during startup, but will remain usable.
+
+
+
+Once the robot driver is started, load the previously generated program on the robot panel that will start the External Control program node and execute it. From that moment on the robot is fully functional. You can make use of the Pause function or even Stop (:stop_button:) the program. Simply press the Play button (:arrow_forward:) again and the ROS driver will reconnect.
+
+Inside the ROS terminal running the driver you should see the output Robot ready to receive control commands.
+
+To control the robot using ROS, use the action server on
+
+/scaled_pos_joint_traj_controller/follow_joint_trajectory
+
+THE RQT_JOINT_TRAJECTORY_CONTROLLER GUI:
+rosrun rqt_joint_trajectory_controller rqt_joint_trajectory_controller
+
+You may need to install rqt_joint_trajectory_controller by running:
+
+sudo apt install ros-<ROS-DISTRO>-rqt-joint-trajectory-controller
+
+sudo apt install ros-noetic-rqt-joint-trajectory-controller
+
+where ROS-DISTRO will be replaced with your version of ROS.
+
+
+
+
+
+
+
+
+
+
+
+1.roscore
+ifconfig
+
+sudo ifconfig enp2s0 192.168.1.10 netmask 255.255.255.0 up
+
+set up robot ip
+
+cd workspace
+
+
+roslaunch ur_calibration calibration_correction.launch robot_ip:=192.168.1.2 target_filename:="${HOME}/ur_ws/ur10e_calibration.yaml"
+
+replace file
+
+new terminals:
+roslaunch ur_robot_driver ur10e_bringup.launch robot_ip:=192.168.1.2
+
+roslaunch ur_moveit move_group.launch
+
+rosrun ur_moveit loski.py
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+roslaunch ur_calibration calibration_correction.launch robot_ip:=192.168.1.2 target_filename:="${HOME}/ur_ws/ur10e_calibration.yaml"
+
+roslaunch ur_robot_driver ur10e_bringup.launch robot_ip:=192.168.1.2 kinematics_config:=$(rospack find ur_calibration)/ur10e_calibration.yaml
+
+rosrun xacro xacro -o ~/ur_ws/src/universal_robot/ur_description/urdf/ur10e.urdf ~/ur_ws/src/universal_robot/ur_description/urdf/ur10e.xacro
+
+
+
+roslaunch ur_moveit move_group.launch
+
+rosrun ur_moveit loski.py
+
+
+roslaunch ur_moveit moveit_planning_execution.launch
+
+IMP
+roslaunch ur_robot_driver ur10e_bringup.launch robot_ip:=192.168.1.2
+roslaunch ur_moveit move_group.launch
+rosrun py
+
+
+rosservice call /controller_manager/list_controllers
+
+rosservice call /controller_manager/load_controller "name: 'joint_state_controller'"
+rosservice call /controller_manager/load_controller "name: 'scaled_pos_joint_traj_controller'"
+rosservice call /controller_manager/load_controller "name: 'joint_group_pos_controller'"
+
+rosservice call /controller_manager/switch_controller "{start_controllers: ['joint_state_controller', 'scaled_pos_joint_traj_controller'], stop_controllers: [], strictness: 2}"
+
+
+sudo ifconfig enp2s0 192.168.1.10 netmask 255.255.255.0 up
+
+
+roslaunch ur_robot_driver ur10e_bringup.launch robot_ip:=192.168.1.2
+
+
+
+
+# Source your workspace
+source ~/new_ws/devel/setup.bash
+
+# Launch the real robot driver
+roslaunch ur_robot_driver ur10e_bringup.launch robot_ip:=198.168.1.2 kinematics_config:=$(rospack find ur_calibration)/calibrations/ur10e_example_calibration.yaml namespace:=real_robot
+
+# Launch Gazebo
+roslaunch ur_gazebo ur10e_bringup.launch namespace:=gazebo
+
+# Launch MoveIt
+roslaunch ur10e_moveit_config move_group.launch ns:=real_robot
+
+# Launch the synchronization node
+roslaunch your_package_name sync_real_to_sim.launch
+
+# Run the movement script
+rosrun ur10e_moveit_config plane.py
+
+
